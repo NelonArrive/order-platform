@@ -1,4 +1,4 @@
-package dev.nelon.orderservice.domain;
+package dev.nelon.orderservice.domain.db;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

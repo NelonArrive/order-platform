@@ -1,6 +1,4 @@
-package dev.nelon.orderservice.api;
-
-import dev.nelon.orderservice.domain.OrderStatus;
+package dev.nelon.commonlibs.http.order;
 
 import java.math.BigDecimal;
 import java.util.Set;

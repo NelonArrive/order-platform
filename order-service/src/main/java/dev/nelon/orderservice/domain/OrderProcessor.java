@@ -1,6 +1,10 @@
 package dev.nelon.orderservice.domain;
 
-import dev.nelon.orderservice.api.CreateOrderRequestDto;
+import dev.nelon.commonlibs.http.order.CreateOrderRequestDto;
+import dev.nelon.orderservice.domain.db.OrderEntity;
+import dev.nelon.orderservice.domain.db.OrderEntityMapper;
+import dev.nelon.orderservice.domain.db.OrderItemEntity;
+import dev.nelon.orderservice.domain.db.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,7 +23,7 @@ public class OrderProcessor {
 	public OrderEntity create(CreateOrderRequestDto request) {
 		var entity = orderEntityMapper.toEntity(request);
 		calculatePricingForOrder(entity);
-		entity.setOrderStatus(OrderStatus.PENDING_PAYMENT);
+		entity.setOrderStatus(dev.nelon.commonlibs.http.order.OrderStatus.PENDING_PAYMENT);
 		return orderRepository.save(entity);
 	}
 	
@@ -41,4 +45,6 @@ public class OrderProcessor {
 		}
 		entity.setTotalAmount(totalPrice);
 	}
+	
+// process
 }

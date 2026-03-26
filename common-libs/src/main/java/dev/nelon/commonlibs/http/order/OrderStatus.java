@@ -1,4 +1,4 @@
-package dev.nelon.orderservice.domain;
+package dev.nelon.commonlibs.http.order;
 
 public enum OrderStatus {
 	PENDING_PAYMENT,

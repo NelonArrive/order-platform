@@ -1,5 +1,6 @@
 package dev.nelon.paymentservice.domain;
 
+import dev.nelon.commonlibs.http.payment.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.*;
 

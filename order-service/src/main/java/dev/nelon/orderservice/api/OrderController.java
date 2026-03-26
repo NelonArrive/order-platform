@@ -1,6 +1,8 @@
 package dev.nelon.orderservice.api;
 
-import dev.nelon.orderservice.domain.OrderEntityMapper;
+import dev.nelon.commonlibs.http.order.CreateOrderRequestDto;
+import dev.nelon.commonlibs.http.order.OrderDto;
+import dev.nelon.orderservice.domain.db.OrderEntityMapper;
 import dev.nelon.orderservice.domain.OrderProcessor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

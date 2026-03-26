@@ -1,4 +1,4 @@
-package dev.nelon.orderservice.api;
+package dev.nelon.commonlibs.http.order;
 
 public record OrderItemRequestDto(
 	Long itemId,

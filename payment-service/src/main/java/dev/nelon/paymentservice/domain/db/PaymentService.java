@@ -1,7 +1,8 @@
-package dev.nelon.paymentservice.api;
+package dev.nelon.paymentservice.domain.db;
 
-import dev.nelon.paymentservice.domain.PaymentMethod;
-import dev.nelon.paymentservice.domain.PaymentStatus;
+import dev.nelon.commonlibs.http.payment.CreatePaymentResponseDto;
+import dev.nelon.commonlibs.http.payment.PaymentMethod;
+import dev.nelon.commonlibs.http.payment.PaymentStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -14,7 +15,7 @@ public class PaymentService {
 	private final PaymentMapper mapper;
 	private final PaymentRepository paymentRepository;
 	
-	public CreatePaymentResponseDto makePayment(CreatePaymentRequestDto request) {
+	public CreatePaymentResponseDto makePayment(dev.nelon.commonlibs.http.payment.CreatePaymentRequestDto request) {
 		var found = paymentRepository.findByOrderId(request.orderId());
 		if (found.isPresent()) {
 			log.info("Payment already exist for orderId={}", request.orderId());

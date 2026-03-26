@@ -1,4 +1,4 @@
-package dev.nelon.orderservice.domain;
+package dev.nelon.orderservice.domain.db;
 
 import jakarta.persistence.*;
 import lombok.Getter;

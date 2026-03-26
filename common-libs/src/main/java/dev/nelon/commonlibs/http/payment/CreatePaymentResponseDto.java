@@ -1,7 +1,4 @@
-package dev.nelon.paymentservice.api;
-
-import dev.nelon.paymentservice.domain.PaymentMethod;
-import dev.nelon.paymentservice.domain.PaymentStatus;
+package dev.nelon.commonlibs.http.payment;
 
 import java.math.BigDecimal;
 

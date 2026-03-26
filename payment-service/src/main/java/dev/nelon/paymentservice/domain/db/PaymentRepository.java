@@ -1,4 +1,4 @@
-package dev.nelon.paymentservice.api;
+package dev.nelon.paymentservice.domain.db;
 
 import dev.nelon.paymentservice.domain.PaymentEntity;
 import org.springframework.data.jpa.repository.JpaRepository;

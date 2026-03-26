@@ -1,5 +1,7 @@
 package dev.nelon.paymentservice.api;
 
+import dev.nelon.commonlibs.http.payment.CreatePaymentResponseDto;
+import dev.nelon.paymentservice.domain.db.PaymentService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,7 +19,7 @@ public class PaymentController {
 	
 	@PostMapping
 	public CreatePaymentResponseDto createPayment(
-		@RequestBody CreatePaymentRequestDto request
+		@RequestBody dev.nelon.commonlibs.http.payment.CreatePaymentRequestDto request
 	) {
 		log.info("Received request: paymentRequest={}", request);
 		return paymentService.makePayment(request);

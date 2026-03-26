@@ -1,7 +1,7 @@
-package dev.nelon.orderservice.domain;
+package dev.nelon.orderservice.domain.db;
 
-import dev.nelon.orderservice.api.CreateOrderRequestDto;
-import dev.nelon.orderservice.api.OrderDto;
+import dev.nelon.commonlibs.http.order.CreateOrderRequestDto;
+import dev.nelon.commonlibs.http.order.OrderDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
 import org.mapstruct.ReportingPolicy;

@@ -1,5 +1,7 @@
 package dev.nelon.commonlibs.http.order;
 
+import lombok.Builder;
+
 import java.util.Set;
 
 public record CreateOrderRequestDto(

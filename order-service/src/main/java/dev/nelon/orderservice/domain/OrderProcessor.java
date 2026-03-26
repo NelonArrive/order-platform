@@ -1,10 +1,15 @@
 package dev.nelon.orderservice.domain;
 
 import dev.nelon.commonlibs.http.order.CreateOrderRequestDto;
+import dev.nelon.commonlibs.http.order.OrderStatus;
+import dev.nelon.commonlibs.http.payment.CreatePaymentRequestDto;
+import dev.nelon.commonlibs.http.payment.PaymentStatus;
+import dev.nelon.orderservice.api.OrderPaymentRequest;
 import dev.nelon.orderservice.domain.db.OrderEntity;
 import dev.nelon.orderservice.domain.db.OrderEntityMapper;
 import dev.nelon.orderservice.domain.db.OrderItemEntity;
 import dev.nelon.orderservice.domain.db.OrderRepository;
+import dev.nelon.orderservice.external.PaymentHttpClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,6 +24,7 @@ public class OrderProcessor {
 	
 	private final OrderRepository orderRepository;
 	private final OrderEntityMapper orderEntityMapper;
+	private final PaymentHttpClient paymentHttpClient;
 	
 	public OrderEntity create(CreateOrderRequestDto request) {
 		var entity = orderEntityMapper.toEntity(request);
@@ -46,5 +52,22 @@ public class OrderProcessor {
 		entity.setTotalAmount(totalPrice);
 	}
 	
-// process
+	public OrderEntity processPayment(Long id, OrderPaymentRequest request) {
+		var entity = getById(id);
+		if (!entity.getOrderStatus().equals(OrderStatus.PENDING_PAYMENT)) {
+			throw new RuntimeException("Order must be in status PENDING_PAYMENT");
+		}
+		var response = paymentHttpClient.createPayment(CreatePaymentRequestDto.builder()
+				.orderId(id)
+				.paymentMethod(request.paymentMethod())
+				.amount(entity.getTotalAmount())
+			.build());
+		
+		if (response.paymentStatus().equals(PaymentStatus.PAYMENT_SUCCEEDED)) {
+			entity.setOrderStatus(OrderStatus.PENDING_FAILED);
+		} else {
+			entity.setOrderStatus(OrderStatus.PAID);
+		}
+		return orderRepository.save(entity);
+	}
 }

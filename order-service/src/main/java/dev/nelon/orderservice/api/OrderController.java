@@ -1,6 +1,5 @@
 package dev.nelon.orderservice.api;
 
-import dev.nelon.commonlibs.http.order.CreateOrderRequestDto;
 import dev.nelon.commonlibs.http.order.OrderDto;
 import dev.nelon.orderservice.domain.db.OrderEntityMapper;
 import dev.nelon.orderservice.domain.OrderProcessor;
@@ -18,10 +17,13 @@ public class OrderController {
 	private final OrderEntityMapper orderEntityMapper;
 	
 	@PostMapping
-	public OrderDto create(@RequestBody CreateOrderRequestDto request) {
-		log.info("Creating order: request={}", request);
-		var saved = orderProcessor.create(request);
-		return orderEntityMapper.toOrderDto(saved);
+	public OrderDto payOrder(
+		@PathVariable Long id,
+		@RequestBody OrderPaymentRequest request
+	) {
+		log.info("Pay order with id={}, request={}", id, request);
+		var entity = orderProcessor.processPayment(id, request);
+		return orderEntityMapper.toOrderDto(entity);
 	}
 	
 	@GetMapping("/{id}")
@@ -30,7 +32,5 @@ public class OrderController {
 		var found = orderProcessor.getById(id);
 		return orderEntityMapper.toOrderDto(found);
 	}
-	
-	
 
 }

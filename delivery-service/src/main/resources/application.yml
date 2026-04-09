@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    password: postgres
+    username: postgres
+    url: jdbc:postgresql://localhost/delivery
+  application:
+    name: delivery-service
+  jpa:
+    hibernate:
+      ddl-auto: update
+  kafka:
+    consumer:
+      group-id: delivery-service-group
+    bootstrap-servers: localhost:9092
+
+server:
+  port: 8082
+
+payment-service:
+  base-url: http://localhost:8081
+
+order-paid-topic: orders.events
+delivery-assigned-topic: delivery.events

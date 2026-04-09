@@ -1,7 +1,7 @@
 package dev.nelon.paymentservice.domain.db;
 
+import dev.nelon.commonlibs.http.payment.CreatePaymentRequestDto;
 import dev.nelon.commonlibs.http.payment.CreatePaymentResponseDto;
-import dev.nelon.paymentservice.domain.PaymentEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
@@ -13,8 +13,8 @@ import org.mapstruct.ReportingPolicy;
 )
 public interface PaymentMapper {
 	
-	PaymentEntity toEntity(dev.nelon.commonlibs.http.payment.CreatePaymentRequestDto request);
+	PaymentEntity toEntity(CreatePaymentRequestDto request);
 	
-	@Mapping(source = "id", target = "payment_id")
+	@Mapping(source = "id", target = "paymentId")
 	CreatePaymentResponseDto toResponseDto(PaymentEntity entity);
 }

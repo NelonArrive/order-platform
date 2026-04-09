@@ -1,8 +1,11 @@
-package dev.nelon.paymentservice.domain.db;
+package dev.nelon.paymentservice.domain;
 
+import dev.nelon.commonlibs.http.payment.CreatePaymentRequestDto;
 import dev.nelon.commonlibs.http.payment.CreatePaymentResponseDto;
 import dev.nelon.commonlibs.http.payment.PaymentMethod;
 import dev.nelon.commonlibs.http.payment.PaymentStatus;
+import dev.nelon.paymentservice.domain.db.PaymentMapper;
+import dev.nelon.paymentservice.domain.db.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -13,12 +16,12 @@ import org.springframework.stereotype.Service;
 public class PaymentService {
 	
 	private final PaymentMapper mapper;
-	private final PaymentRepository paymentRepository;
+	private final PaymentRepository repository;
 	
-	public CreatePaymentResponseDto makePayment(dev.nelon.commonlibs.http.payment.CreatePaymentRequestDto request) {
-		var found = paymentRepository.findByOrderId(request.orderId());
+	public CreatePaymentResponseDto makePayment(CreatePaymentRequestDto request) {
+		var found = repository.findByOrderId(request.orderId());
 		if (found.isPresent()) {
-			log.info("Payment already exist for orderId={}", request.orderId());
+			log.info("Payment already exists for orderId={}", request.orderId());
 			return mapper.toResponseDto(found.get());
 		}
 		
@@ -30,7 +33,7 @@ public class PaymentService {
 		
 		entity.setPaymentStatus(status);
 		
-		var savedEntity = paymentRepository.save(entity);
+		var savedEntity = repository.save(entity);
 		return mapper.toResponseDto(savedEntity);
 	}
 	

@@ -1,7 +1,7 @@
 package dev.nelon.paymentservice.api;
 
 import dev.nelon.commonlibs.http.payment.CreatePaymentResponseDto;
-import dev.nelon.paymentservice.domain.db.PaymentService;
+import dev.nelon.paymentservice.domain.PaymentService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;

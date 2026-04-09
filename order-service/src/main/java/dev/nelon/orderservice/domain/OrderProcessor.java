@@ -3,7 +3,10 @@ package dev.nelon.orderservice.domain;
 import dev.nelon.commonlibs.http.order.CreateOrderRequestDto;
 import dev.nelon.commonlibs.http.order.OrderStatus;
 import dev.nelon.commonlibs.http.payment.CreatePaymentRequestDto;
+import dev.nelon.commonlibs.http.payment.CreatePaymentResponseDto;
 import dev.nelon.commonlibs.http.payment.PaymentStatus;
+import dev.nelon.commonlibs.kafka.DeliveryAssignedEvent;
+import dev.nelon.commonlibs.kafka.OrderPaidEvent;
 import dev.nelon.orderservice.api.OrderPaymentRequest;
 import dev.nelon.orderservice.domain.db.OrderEntity;
 import dev.nelon.orderservice.domain.db.OrderEntityMapper;
@@ -11,13 +14,17 @@ import dev.nelon.orderservice.domain.db.OrderItemEntity;
 import dev.nelon.orderservice.domain.db.OrderRepository;
 import dev.nelon.orderservice.external.PaymentHttpClient;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.concurrent.ThreadLocalRandom;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class OrderProcessor {
@@ -25,6 +32,10 @@ public class OrderProcessor {
 	private final OrderRepository orderRepository;
 	private final OrderEntityMapper orderEntityMapper;
 	private final PaymentHttpClient paymentHttpClient;
+	private final KafkaTemplate<Long, OrderPaidEvent> kafkaTemplate;
+	
+	@Value("${order-paid-topic}")
+	private String orderPaidTopic;
 	
 	public OrderEntity create(CreateOrderRequestDto request) {
 		var entity = orderEntityMapper.toEntity(request);
@@ -68,6 +79,44 @@ public class OrderProcessor {
 		} else {
 			entity.setOrderStatus(OrderStatus.PAID);
 		}
+		sendOrderPaid(entity, response);
 		return orderRepository.save(entity);
 	}
+	
+	private void sendOrderPaid(OrderEntity entity, CreatePaymentResponseDto response) {
+		kafkaTemplate.send(
+			orderPaidTopic,
+			entity.getId(),
+			OrderPaidEvent.builder()
+				.orderId(entity.getId())
+				.amount(entity.getTotalAmount())
+				.paymentMethod(response.paymentMethod())
+				.build()
+		).thenAccept(result -> {
+			log.info("Order Paid event sent: id={}", entity.getId());
+		});
+	}
+	
+	public void processDeliveryAssigned(DeliveryAssignedEvent event) {
+		var order = getById(event.orderId());
+		if (!order.getOrderStatus().equals(OrderStatus.PAID)) {
+			processIncorrectDeliveryState(order);
+			return;
+		}
+		
+		order.setOrderStatus(OrderStatus.DELIVERY_ASSIGNED);
+		order.setCourierName(event.courierName());
+		order.setEtaMinutes(event.etaMinutes());
+		orderRepository.save(order);
+		log.info("Order delivery assigned processed: orderId={}", order.getId());
+	}
+	
+	private void processIncorrectDeliveryState(OrderEntity order) {
+		if (order.getOrderStatus().equals(OrderStatus.DELIVERY_ASSIGNED)) {
+			log.info("Order delivery already processed: orderId={}", order.getId());
+		} else {
+			log.error("Trying to assign delivery but order have incorrect state: state={}", order.getId());
+		}
+	}
+	
 }

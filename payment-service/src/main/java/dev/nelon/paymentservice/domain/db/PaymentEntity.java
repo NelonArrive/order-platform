@@ -1,5 +1,6 @@
-package dev.nelon.paymentservice.domain;
+package dev.nelon.paymentservice.domain.db;
 
+import dev.nelon.commonlibs.http.payment.PaymentMethod;
 import dev.nelon.commonlibs.http.payment.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -30,6 +31,6 @@ public class PaymentEntity {
 	
 	@Enumerated(EnumType.STRING)
 	@Column(name = "payment_method", nullable = false)
-	private PaymentStatus paymentMethod;
+	private PaymentMethod paymentMethod;
 	
 }
